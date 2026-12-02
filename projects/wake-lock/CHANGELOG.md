@@ -1,0 +1,15 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [20.0.0] - Unreleased
+
+### Added
+
+- First version, for Angular 20 and above ([#213](https://github.com/AsheTM/ng-services/issues/213)).
+- ``provideWakeLock()``, ``WAKE_LOCK_CONFIG`` and the ``reacquireOnVisible`` option ([#208](https://github.com/AsheTM/ng-services/issues/208)).
+- ``WakeLockService``: ``isSupported``, ``isLocked``, ``status`` and ``error`` signals, counted ``request()`` / ``release()``, lock requested again when the page becomes visible, safe during server-side rendering ([#209](https://github.com/AsheTM/ng-services/issues/209)).
+- ``injectWakeLock()``: the wake lock for one caller, released when it's destroyed ([#210](https://github.com/AsheTM/ng-services/issues/210)).
+- ``[ashetmWakeLock]`` directive ([#211](https://github.com/AsheTM/ng-services/issues/211)).

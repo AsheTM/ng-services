@@ -34,6 +34,10 @@
       "@ashetm/ng-network": [
         "dist/network/network",
         "dist/network"
+      ],
+      "@ashetm/ng-wake-lock": [
+        "dist/wake-lock/wake-lock",
+        "dist/wake-lock"
       ]
     },
     "target": "ES2022",

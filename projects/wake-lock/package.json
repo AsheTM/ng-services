@@ -1,0 +1,48 @@
+{
+  "name": "@ashetm/ng-wake-lock",
+  "version": "20.0.0",
+  "description": "Signals, a service and a directive to keep the screen on with the Screen Wake Lock API in Angular.",
+  "contributors": [
+    {
+      "email": "contact@ashetm.com",
+      "name": "DAWOUD Haitham",
+      "url": "http://ashetm.com"
+    }
+  ],
+  "author": {
+    "email": "contact@ashetm.com",
+    "name": "DAWOUD Haitham",
+    "url": "http://ashetm.com"
+  },
+  "license": "MIT",
+  "keywords": [
+    "angular",
+    "directive",
+    "ng",
+    "ng-service",
+    "ng-services",
+    "ng-wake-lock",
+    "screen",
+    "screen-wake-lock",
+    "signal",
+    "signals",
+    "ssr",
+    "ts",
+    "wake-lock",
+    "wakelock"
+  ],
+  "private": false,
+  "repository": {
+    "url": "https://github.com/AsheTM/ng-services/tree/main/projects/wake-lock"
+  },
+  "peerDependencies": {
+    "@angular/common": ">=20.0.0",
+    "@angular/core": ">=20.0.0"
+  },
+  "dependencies": {
+    "@ashetm/platform": "^1.0.1",
+    "@ashetm/types": "^1.3.1",
+    "tslib": "^2.3.0"
+  },
+  "sideEffects": false
+}

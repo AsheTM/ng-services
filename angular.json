@@ -312,6 +312,49 @@
           }
         }
       }
+    },
+    "wake-lock": {
+      "projectType": "library",
+      "root": "projects/wake-lock",
+      "sourceRoot": "projects/wake-lock/src",
+      "prefix": "lib",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "options": {
+            "project": "projects/wake-lock/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/wake-lock/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/wake-lock/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "tsConfig": "projects/wake-lock/tsconfig.spec.json",
+            "polyfills": [
+              "zone.js",
+              "zone.js/testing"
+            ]
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "projects/wake-lock/**/*.ts",
+              "projects/wake-lock/**/*.html"
+            ],
+            "eslintConfig": "projects/wake-lock/eslint.config.js"
+          }
+        }
+      }
     }
   },
   "schematics": {

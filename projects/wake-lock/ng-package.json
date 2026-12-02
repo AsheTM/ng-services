@@ -1,0 +1,14 @@
+{
+  "$schema": "../../node_modules/ng-packagr/ng-package.schema.json",
+  "dest": "../../dist/wake-lock",
+  "lib": {
+    "entryFile": "src/public-api.ts"
+  },
+  "assets": [
+    "./.npmrc"
+  ],
+  "allowedNonPeerDependencies": [
+    "@ashetm/platform",
+    "@ashetm/types"
+  ]
+}

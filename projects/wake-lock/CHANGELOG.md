@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [20.0.1] - 2026-12-06
+
+### Fixed
+
+- A repeated `request()` of `injectWakeLock()` or `[ashetmWakeLock]` requests the lock again when it was lost (released by the browser, or after a failed request), still counting the caller once ([#217](https://github.com/AsheTM/ng-services/issues/217)).
+- Standard `repository` field in `package.json`: `npm publish` no longer rewrites it ([#218](https://github.com/AsheTM/ng-services/issues/218)).
+
+---
+
 ## [20.0.0] - 2026-12-02
 
 ### Added

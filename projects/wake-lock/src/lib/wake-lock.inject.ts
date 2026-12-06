@@ -14,7 +14,7 @@ export interface WakeLockRef {
   readonly status: Signal<WakeLockStatus>;
   readonly error: Signal<Nullable<Error>>;
   /**
-   * Asks to keep the screen on; calling it again before `release()` counts once
+   * Asks to keep the screen on; calling it again before `release()` counts once, and requests the lock again if it was lost
    */
   request(): Promise<boolean>;
   /**
@@ -54,7 +54,16 @@ export function injectWakeLock(options?: { injector?: Injector }): WakeLockRef {
     error: service.error,
     request: () => {
       if (requested) {
-        return Promise.resolve(service.isLocked());
+        if (!service.isSupported()) {
+          return Promise.resolve(false);
+        }
+
+        // request again in case the lock was lost, then drop the extra count: this caller stays counted once
+        const locked: Promise<boolean> = service.request();
+
+        void service.release();
+
+        return locked;
       }
       requested = true;
 

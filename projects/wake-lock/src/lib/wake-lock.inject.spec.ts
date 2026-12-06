@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { WAKE_LOCK_API } from './wake-lock.api';
 import { injectWakeLock } from './wake-lock.inject';
 import { WakeLockMock } from './wake-lock.mock';
+import { provideWakeLock } from './wake-lock.provider';
 import { WakeLockService } from './wake-lock.service';
 
 
@@ -63,6 +64,60 @@ describe('injectWakeLock', () => {
     // THEN
     expect(wakeLock.isLocked()).toBeFalse();
     expect(api.active.length).toBe(0);
+  });
+
+  it('should request the lock again after it was lost, still counted once', async () => {
+    // GIVEN
+    TestBed.configureTestingModule({ providers: [provideWakeLock({ reacquireOnVisible: false })] });
+    const wakeLock = injectWakeLock({ injector: createInjector() });
+
+    await wakeLock.request();
+    await api.sentinels[0].release();
+
+    // WHEN
+    const locked = await wakeLock.request();
+
+    // THEN
+    expect(locked).toBeTrue();
+    expect(wakeLock.isLocked()).toBeTrue();
+    expect(api.sentinels.length).toBe(2);
+
+    // WHEN
+    await wakeLock.release();
+
+    // THEN
+    expect(wakeLock.isLocked()).toBeFalse();
+    expect(api.active.length).toBe(0);
+  });
+
+  it('should request the lock again after a failed request', async () => {
+    // GIVEN
+    const wakeLock = injectWakeLock({ injector: createInjector() });
+
+    api.error = new Error('failed');
+    await wakeLock.request();
+    api.error = null;
+
+    // WHEN
+    const locked = await wakeLock.request();
+
+    // THEN
+    expect(locked).toBeTrue();
+    expect(api.sentinels.length).toBe(1);
+  });
+
+  it('should return false on a repeated request without the API', async () => {
+    // GIVEN
+    TestBed.overrideProvider(WAKE_LOCK_API, { useValue: null });
+    const wakeLock = injectWakeLock({ injector: createInjector() });
+
+    await wakeLock.request();
+
+    // WHEN
+    const locked = await wakeLock.request();
+
+    // THEN
+    expect(locked).toBeFalse();
   });
 
   it('should keep the lock while another caller still requests it', async () => {

@@ -1,3 +1,12 @@
+# 20.3.0
+
+- [x] New entry point ``@ashetm/ng-utility/rxjs`` for Observable sources ([#222](https://github.com/AsheTM/ng-services/issues/222))
+- [x] ``fromStorage`` and ``fromStorageChanges``: a storage key, or every change, as an Observable, from this app and other tabs ([#223](https://github.com/AsheTM/ng-services/issues/223))
+- [x] ``persistToStorage`` operator, in ``@ashetm/ng-utility/operators`` ([#224](https://github.com/AsheTM/ng-services/issues/224))
+- [x] ``injectStorage``: ``get`` / ``set`` / ``remove`` / ``keys``, ``watch(key)`` and ``signal(key)``, in ``@ashetm/ng-utility/signals`` ([#225](https://github.com/AsheTM/ng-services/issues/225))
+- [x] Update CHANGELOG
+- [x] Update README ([#226](https://github.com/AsheTM/ng-services/issues/226))
+
 # 20.2.1
 
 - [x] Add ``description`` and ``license`` (MIT) to ``package.json``: npm showed a README badge line as description ([#197](https://github.com/AsheTM/ng-services/issues/197))

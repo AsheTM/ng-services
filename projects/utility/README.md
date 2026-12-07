@@ -52,6 +52,7 @@ The library is split into entry points. Import from the one you need:
 | ``@ashetm/ng-utility/operators``  | the RxJS operators                                                      |
 | ``@ashetm/ng-utility/directives`` | the directives (except ``TrimOnBlurDirective``)                         |
 | ``@ashetm/ng-utility/signals``    | the signal helpers (except the form ones)                               |
+| ``@ashetm/ng-utility/rxjs``       | the Observable sources: ``fromStorage``, ``fromStorageChanges``          |
 | ``@ashetm/ng-utility/forms``      | ``ControlErrors``, ``ControlValue``, ``provideControlErrorsMessages``, ``TrimOnBlurDirective``, ``controlErrorsSignal``, ``controlValueSignal`` |
 | ``@ashetm/ng-utility/router``     | the guards (only from here)                                             |
 | ``@ashetm/ng-utility``            | everything above except the guards, and the modules                     |
@@ -541,6 +542,23 @@ users$ = this.reload$.pipe(
     <li *ngFor="let user of users">{{ user.name }}</li>
   </ul>
 </ng-container>
+```
+
+#### `persistToStorage` Operator
+
+```ts
+function persistToStorage<T>(key: string, options?: { type?: 'local' | 'session' }): MonoTypeOperatorFunction<T> { ... }
+```
+
+Saves each value in ``localStorage`` (or ``sessionStorage``) under ``key``, as JSON, and passes it on unchanged. ``undefined`` removes the key. It never throws: on the server, or when the storage is full or blocked, it only passes the value on. ``fromStorage``, ``injectStorage().watch()`` and ``injectStorage().signal()`` see the change in the same tab.
+
+Example: 
+
+```ts
+this.form.valueChanges.pipe(
+  debounceTime(300),
+  persistToStorage('filters')
+).subscribe();
 ```
 
 ### Custom Pipes
@@ -1671,6 +1689,34 @@ A writable signal saved in ``localStorage`` (or ``sessionStorage``) as JSON, und
 theme = storageSignal<'light' | 'dark'>('theme', 'light');
 ```
 
+#### injectStorage
+
+```ts
+function injectStorage(type?: 'local' | 'session', options?: SignalOptions): StorageRef { ... }
+
+interface StorageRef {
+  get<T>(key: string): Nullable<T>;
+  set<T>(key: string, value: T): boolean;            // false when not saved; never throws
+  remove(key: string): void;
+  keys(): string[];
+  watch<T>(key: string): Observable<Nullable<T>>;    // fromStorage(key)
+  signal<T>(key: string): Signal<Nullable<T>>;
+}
+```
+
+Reads and writes ``localStorage`` (default) or ``sessionStorage`` as JSON. ``signal(key)`` and ``watch(key)`` follow the changes from this app and from other tabs. On the server, or when the storage is blocked, it reads ``null`` and doesn't save.
+
+Unlike ``storageSignal``, ``signal(key)`` is read-only, starts with ``null`` when nothing is saved, and follows the changes made elsewhere.
+
+```ts
+private readonly storage = injectStorage();
+readonly token = this.storage.signal<string>('token');
+
+logout(): void {
+  this.storage.remove('token');
+}
+```
+
 #### mediaQuerySignal
 
 ```ts
@@ -1681,6 +1727,45 @@ function mediaQuerySignal(query: string, options?: SignalOptions): Signal<boolea
 
 ```ts
 isMobile = mediaQuerySignal('(max-width: 600px)');
+```
+
+### Observable Sources
+
+From ``@ashetm/ng-utility/rxjs`` (or ``@ashetm/ng-utility``). Plain functions: no injection context needed, so they work in services, effects and stores.
+
+#### fromStorage
+
+```ts
+function fromStorage<T>(key: string, options?: { type?: 'local' | 'session' }): Observable<Nullable<T>> { ... }
+```
+
+The value of ``key``: the current value, then each change, from this app (``injectStorage``, ``persistToStorage``) or another tab. Parsed JSON, ``null`` if missing or invalid. On the server, it emits ``null`` and completes.
+
+```ts
+filters$ = fromStorage<Filters>('filters');
+```
+
+#### fromStorageChanges
+
+```ts
+function fromStorageChanges(options?: { type?: 'local' | 'session' }): Observable<StorageChange> { ... }
+
+interface StorageChange {
+  key: Nullable<string>;           // null when the storage was cleared
+  oldValue: unknown;
+  newValue: unknown;
+  type: 'local' | 'session';
+  source: 'app' | 'other-tab';
+}
+```
+
+Every change in the storage, any key. On the server, or when the storage is blocked, it completes at once.
+
+```ts
+// log out every tab when the token is removed in one of them
+fromStorageChanges().pipe(
+  filter((change) => change.key === 'token' && change.newValue === null)
+).subscribe(() => this.auth.logout());
 ```
 
 ### Guards

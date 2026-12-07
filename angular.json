@@ -211,7 +211,8 @@
               "../directives",
               "../signals",
               "../forms",
-              "../router"
+              "../router",
+              "../rxjs"
             ]
           }
         },

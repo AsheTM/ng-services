@@ -1,6 +1,8 @@
 export { debouncedSignal } from './debounced.signal';
 export { injectStorage } from './inject-storage';
 export type { StorageRef } from './inject-storage';
+export { intersectionSignal, resizeSignal } from './observer.signals';
+export type { ElementSource } from './observer.signals';
 export { loadingSignal } from './loading.signal';
 export { mediaQuerySignal } from './media-query.signal';
 export { nowSignal } from './now.signal';

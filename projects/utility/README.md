@@ -52,7 +52,7 @@ The library is split into entry points. Import from the one you need:
 | ``@ashetm/ng-utility/operators``  | the RxJS operators                                                      |
 | ``@ashetm/ng-utility/directives`` | the directives (except ``TrimOnBlurDirective``)                         |
 | ``@ashetm/ng-utility/signals``    | the signal helpers (except the form ones)                               |
-| ``@ashetm/ng-utility/rxjs``       | the Observable sources: ``fromStorage``, ``fromStorageChanges``          |
+| ``@ashetm/ng-utility/rxjs``       | the Observable sources: storage and observers (``fromStorage``, ``fromIntersection``...) |
 | ``@ashetm/ng-utility/forms``      | ``ControlErrors``, ``ControlValue``, ``provideControlErrorsMessages``, ``TrimOnBlurDirective``, ``controlErrorsSignal``, ``controlValueSignal`` |
 | ``@ashetm/ng-utility/router``     | the guards (only from here)                                             |
 | ``@ashetm/ng-utility``            | everything above except the guards, and the modules                     |
@@ -1545,7 +1545,7 @@ Shows the fallback image when the image fails to load (only once, if the fallbac
 * _Input_: ``[ashetmInViewportThreshold]``: visible part needed, from ``0`` to ``1`` (default ``0``)
 * _Output_: ``(ashetmInViewport)``: ``true`` when the element enters the screen, ``false`` when it leaves it
 
-Uses the browser's ``IntersectionObserver``; does nothing on the server.
+Uses ``fromIntersection`` (the browser's ``IntersectionObserver``); does nothing on the server.
 
 ```html
 <section (ashetmInViewport)="visible = $event" [ashetmInViewportThreshold]="0.5">...</section>
@@ -1717,6 +1717,23 @@ logout(): void {
 }
 ```
 
+#### intersectionSignal / resizeSignal
+
+```ts
+type ElementSource = ElementTarget | Signal<Maybe<ElementTarget>>;
+
+function intersectionSignal(element: ElementSource, options?: IntersectionObserverInit & SignalOptions): Signal<boolean> { ... }
+function resizeSignal(element: ElementSource, options?: ResizeObserverOptions & SignalOptions): Signal<Nullable<{ width: number, height: number }>> { ... }
+```
+
+``intersectionSignal``: ``true`` while the element is visible. ``resizeSignal``: the size of its content box. ``element`` can be a ``viewChild()`` signal: the observer follows it. They stop with the component. On the server: ``false`` and ``null``.
+
+```ts
+readonly chart = viewChild<ElementRef>('chart');
+readonly chartVisible = intersectionSignal(this.chart);
+readonly chartSize = resizeSignal(this.chart);
+```
+
 #### mediaQuerySignal
 
 ```ts
@@ -1766,6 +1783,24 @@ Every change in the storage, any key. On the server, or when the storage is bloc
 fromStorageChanges().pipe(
   filter((change) => change.key === 'token' && change.newValue === null)
 ).subscribe(() => this.auth.logout());
+```
+
+#### fromIntersection / fromResize / fromMutation
+
+```ts
+type ElementTarget = Element | ElementRef<Element>;
+
+function fromIntersection(element: ElementTarget, options?: IntersectionObserverInit): Observable<IntersectionObserverEntry> { ... }
+function fromResize(element: ElementTarget, options?: ResizeObserverOptions): Observable<ResizeObserverEntry> { ... }
+function fromMutation(element: ElementTarget, options?: MutationObserverInit): Observable<MutationRecord[]> { ... }
+```
+
+The browser's ``IntersectionObserver``, ``ResizeObserver`` and ``MutationObserver`` as Observables: one value per entry (per batch for ``fromMutation``). Unsubscribing disconnects the observer. Without ``options``, ``fromMutation`` watches the children and the attributes. On the server, or without the API, they complete at once.
+
+```ts
+fromResize(this.elementRef).pipe(
+  map((entry) => entry.contentRect.width > 600)
+).subscribe((wide) => this.wide = wide);
 ```
 
 ### Guards

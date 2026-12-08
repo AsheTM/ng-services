@@ -1,3 +1,11 @@
+# 20.4.0
+
+- [x] ``fromIntersection``, ``fromResize`` and ``fromMutation``: the browser's observers as Observables, in ``@ashetm/ng-utility/rxjs`` ([#230](https://github.com/AsheTM/ng-services/issues/230))
+- [x] ``intersectionSignal`` and ``resizeSignal``, in ``@ashetm/ng-utility/signals``; the element can be a ``viewChild()`` signal ([#231](https://github.com/AsheTM/ng-services/issues/231))
+- [x] ``InViewportDirective`` uses ``fromIntersection``, same behaviour ([#232](https://github.com/AsheTM/ng-services/issues/232))
+- [x] Update CHANGELOG
+- [x] Update README ([#233](https://github.com/AsheTM/ng-services/issues/233))
+
 # 20.3.0
 
 - [x] New entry point ``@ashetm/ng-utility/rxjs`` for Observable sources ([#222](https://github.com/AsheTM/ng-services/issues/222))

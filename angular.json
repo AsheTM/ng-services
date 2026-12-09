@@ -339,6 +339,10 @@
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
             "tsConfig": "projects/wake-lock/tsconfig.spec.json",
+            "include": [
+              "**/*.spec.ts",
+              "../testing"
+            ],
             "polyfills": [
               "zone.js",
               "zone.js/testing"

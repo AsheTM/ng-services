@@ -5,7 +5,12 @@
     "outDir": "../../out-tsc/spec",
     "types": [
       "jasmine"
-    ]
+    ],
+    "paths": {
+      "@ashetm/ng-wake-lock": [
+        "projects/wake-lock/src/public-api.ts"
+      ]
+    }
   },
   "include": [
     "**/*.spec.ts",

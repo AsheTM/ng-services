@@ -151,6 +151,26 @@ Must be called in an injection context, unless an ``injector`` is given.
 
 Exported as ``ashetmWakeLock``, with its ``wakeLock: WakeLockRef``.
 
+## Testing
+
+`@ashetm/ng-wake-lock/testing` replaces the browser API with a fake, so your specs don't need a real wake lock.
+
+```ts
+import { WakeLockTestingController, provideWakeLockTesting } from '@ashetm/ng-wake-lock/testing';
+
+TestBed.configureTestingModule({ providers: [provideWakeLockTesting()] });
+const controller = TestBed.inject(WakeLockTestingController);
+```
+
+| API | Description |
+| --- | --- |
+| `provideWakeLockTesting({ supported?, error? })` | The fake browser API. `supported: false`: a browser without it. `error`: every request fails with it |
+| `controller.active` | Whether the fake browser holds a lock |
+| `controller.requests` | How many lock requests the browser received |
+| `controller.release()` | The browser releases the lock itself (e.g. battery saver) |
+| `controller.fail(error)` | The next requests fail with `error`, until `fail(null)` |
+| `controller.setVisibility(state)` | The page becomes `'hidden'` or `'visible'` |
+
 ## Server-side rendering
 
 Nothing runs on the server: ``isSupported()`` is ``false``, ``status()`` is ``'unsupported'`` and ``request()`` resolves ``false``. The lock is requested once the page runs in the browser.

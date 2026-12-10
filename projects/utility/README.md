@@ -976,7 +976,7 @@ formControl = new FormControl(null, {
 
 ##### Configurable messages
 
-By default, only ``required`` has a message, and other errors are returned as they are (a custom validator's text, or the error details). Add ``provideControlErrorsMessages()`` to get English messages for Angular's built-in validators (``required``, ``requiredTrue``, ``email``, ``minlength``, ``maxlength``, ``min``, ``max``, ``pattern``), and to add or replace messages: a text, or a function receiving the error details.
+By default, only ``required`` has a message, and other errors are returned as they are (a custom validator's text, or the error details). Add ``provideControlErrorsMessages()`` to get English messages for Angular's built-in validators (``required``, ``requiredTrue``, ``email``, ``minlength``, ``maxlength``, ``min``, ``max``, ``pattern``) and ``fileValidators`` (``fileMaxSize``, ``fileMinSize``, ``fileAccept``, ``fileMaxFiles``), and to add or replace messages: a text, or a function receiving the error details.
 
 ```ts
 import { provideControlErrorsMessages } from '@ashetm/ng-utility/forms';
@@ -1559,6 +1559,35 @@ Trims the text when leaving the field. Works with plain fields, reactive forms a
 
 ```html
 <input ashetmTrimOnBlur formControlName="email">
+```
+
+#### FileInputDirective
+
+* _Selector_: ``input[type=file][ashetmFileInput]``
+
+Lets a file input work with ``formControl``, ``formControlName`` and ``ngModel``, from ``@ashetm/ng-utility/forms``. The value is the selected files (``File[]``), empty without a file. The browser can't set files from code: writing a value (``setValue``, ``reset``) only clears the input.
+
+```html
+<input type="file" multiple ashetmFileInput [formControl]="files">
+```
+
+#### fileValidators
+
+```ts
+fileValidators.maxSize(bytes: number): ValidatorFn   // { fileMaxSize: { max, actual, file } }
+fileValidators.minSize(bytes: number): ValidatorFn   // { fileMinSize: { min, actual, file } }
+fileValidators.accept(types: string[]): ValidatorFn  // { fileAccept: { accept, file } }
+fileValidators.maxFiles(count: number): ValidatorFn  // { fileMaxFiles: { max, actual } }
+```
+
+Validators for a ``File[]`` value, from ``@ashetm/ng-utility/forms``. ``accept`` takes types like the ``accept`` attribute: ``'image/*'``, ``'application/pdf'``, ``'.pdf'``. An empty value is valid: add ``Validators.required``. The error names the first invalid file. ``provideControlErrorsMessages()`` has English messages for them.
+
+```ts
+files = new FormControl<File[]>([], [
+  Validators.required,
+  fileValidators.maxSize(5_000_000),
+  fileValidators.accept(['image/*', '.pdf'])
+]);
 ```
 
 ### Signal Helpers

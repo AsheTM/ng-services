@@ -1,3 +1,10 @@
+# 20.5.0
+
+- [x] ``FileInputDirective`` (``input[type=file][ashetmFileInput]``): a file input in reactive forms and ``ngModel``, value ``File[]``, in ``@ashetm/ng-utility/forms`` ([#242](https://github.com/AsheTM/ng-services/issues/242))
+- [x] ``fileValidators``: ``maxSize``, ``minSize``, ``accept``, ``maxFiles``, with English messages in ``provideControlErrorsMessages()`` ([#243](https://github.com/AsheTM/ng-services/issues/243))
+- [x] Update CHANGELOG
+- [x] Update README ([#244](https://github.com/AsheTM/ng-services/issues/244))
+
 # 20.4.0
 
 - [x] ``fromIntersection``, ``fromResize`` and ``fromMutation``: the browser's observers as Observables, in ``@ashetm/ng-utility/rxjs`` ([#230](https://github.com/AsheTM/ng-services/issues/230))

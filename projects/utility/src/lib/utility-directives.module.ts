@@ -8,7 +8,7 @@ import {
   ImageFallbackDirective,
   InViewportDirective
 } from '@ashetm/ng-utility/directives';
-import { TrimOnBlurDirective } from '@ashetm/ng-utility/forms';
+import { FileInputDirective, TrimOnBlurDirective } from '@ashetm/ng-utility/forms';
 
 
 @NgModule({
@@ -17,6 +17,7 @@ import { TrimOnBlurDirective } from '@ashetm/ng-utility/forms';
     ClickOutsideDirective,
     CopyToClipboardDirective,
     DebounceClickDirective,
+    FileInputDirective,
     ImageFallbackDirective,
     InViewportDirective,
     TrimOnBlurDirective
@@ -26,6 +27,7 @@ import { TrimOnBlurDirective } from '@ashetm/ng-utility/forms';
     ClickOutsideDirective,
     CopyToClipboardDirective,
     DebounceClickDirective,
+    FileInputDirective,
     ImageFallbackDirective,
     InViewportDirective,
     TrimOnBlurDirective

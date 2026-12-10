@@ -15,7 +15,7 @@ export const CONTROL_ERRORS_MESSAGES: InjectionToken<ControlErrorsMessages>
   = new InjectionToken<ControlErrorsMessages>('CONTROL_ERRORS_MESSAGES');
 
 /**
- * English messages for Angular's built-in validators
+ * English messages for Angular's built-in validators and `fileValidators`
  */
 export const DEFAULT_CONTROL_ERRORS_MESSAGES: ControlErrorsMessages = {
   required: 'This field is required',
@@ -25,7 +25,11 @@ export const DEFAULT_CONTROL_ERRORS_MESSAGES: ControlErrorsMessages = {
   maxlength: (error: { requiredLength: number }) => `Please enter at most ${error.requiredLength} characters`,
   min: (error: { min: number }) => `The value must be at least ${error.min}`,
   max: (error: { max: number }) => `The value must be at most ${error.max}`,
-  pattern: 'The value has an invalid format'
+  pattern: 'The value has an invalid format',
+  fileMaxSize: (error: { max: number, file: File }) => `${error.file.name} must be at most ${error.max} bytes`,
+  fileMinSize: (error: { min: number, file: File }) => `${error.file.name} must be at least ${error.min} bytes`,
+  fileAccept: (error: { file: File }) => `${error.file.name} has a type that isn't accepted`,
+  fileMaxFiles: (error: { max: number }) => `Please select at most ${error.max} files`
 };
 
 /**

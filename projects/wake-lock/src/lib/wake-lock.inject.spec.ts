@@ -1,4 +1,4 @@
-import { createEnvironmentInjector, EnvironmentInjector } from '@angular/core';
+import { createEnvironmentInjector, EnvironmentInjector, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { WAKE_LOCK_API } from './wake-lock.api';
@@ -150,6 +150,79 @@ describe('injectWakeLock', () => {
     // THEN
     expect(wakeLock.isLocked()).toBeFalse();
     expect(api.active.length).toBe(0);
+  });
+
+  it('should request while when() is true and release when it becomes false', async () => {
+    // GIVEN
+    const playing = signal(false);
+    const wakeLock = injectWakeLock({ injector: createInjector(), when: () => playing() });
+    TestBed.tick();
+
+    // THEN
+    expect(api.active.length).toBe(0);
+
+    // WHEN
+    playing.set(true);
+    TestBed.tick();
+    await new Promise((resolve) => setTimeout(resolve));
+
+    // THEN
+    expect(wakeLock.isLocked()).toBeTrue();
+
+    // WHEN
+    playing.set(false);
+    TestBed.tick();
+    await new Promise((resolve) => setTimeout(resolve));
+
+    // THEN
+    expect(wakeLock.isLocked()).toBeFalse();
+    expect(api.active.length).toBe(0);
+  });
+
+  it('should release after autoRelease, and restart the delay on a new request', async () => {
+    // GIVEN
+    jasmine.clock().install();
+    const wakeLock = injectWakeLock({ injector: createInjector() });
+    await wakeLock.request({ autoRelease: 1000 });
+
+    // WHEN
+    jasmine.clock().tick(600);
+    await wakeLock.request({ autoRelease: 1000 });
+    jasmine.clock().tick(600);
+
+    // THEN
+    expect(wakeLock.isLocked()).toBeTrue();
+
+    // WHEN
+    jasmine.clock().tick(400);
+    jasmine.clock().uninstall();
+    await new Promise((resolve) => setTimeout(resolve));
+
+    // THEN
+    expect(wakeLock.isLocked()).toBeFalse();
+    expect(api.active.length).toBe(0);
+  });
+
+  it('should clear autoRelease on release', async () => {
+    // GIVEN
+    jasmine.clock().install();
+    const service = TestBed.inject(WakeLockService);
+    const wakeLock = injectWakeLock({ injector: createInjector() });
+    const other = injectWakeLock({ injector: createInjector() });
+    await wakeLock.request({ autoRelease: 1000 });
+    await wakeLock.release();
+
+    // WHEN
+    await other.request();
+    await wakeLock.request();
+    jasmine.clock().tick(2000);
+    jasmine.clock().uninstall();
+    await new Promise((resolve) => setTimeout(resolve));
+
+    // THEN
+    expect(service.isLocked()).toBeTrue();
+    await other.release();
+    expect(service.isLocked()).toBeTrue();
   });
 
 });

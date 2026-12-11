@@ -1,4 +1,4 @@
-import { createEnvironmentInjector, EnvironmentInjector } from '@angular/core';
+import { createEnvironmentInjector, EnvironmentInjector, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { WAKE_LOCK_API } from './wake-lock.api';
@@ -146,6 +146,33 @@ describe('injectWakeLock', () => {
     // WHEN
     injector.destroy();
     await new Promise((resolve: (value: unknown) => void) => setTimeout(resolve));
+
+    // THEN
+    expect(wakeLock.isLocked()).toBeFalse();
+    expect(api.active.length).toBe(0);
+  });
+
+  it('should request while when() is true and release when it becomes false', async () => {
+    // GIVEN
+    const playing = signal(false);
+    const wakeLock = injectWakeLock({ injector: createInjector(), when: () => playing() });
+    TestBed.tick();
+
+    // THEN
+    expect(api.active.length).toBe(0);
+
+    // WHEN
+    playing.set(true);
+    TestBed.tick();
+    await new Promise((resolve) => setTimeout(resolve));
+
+    // THEN
+    expect(wakeLock.isLocked()).toBeTrue();
+
+    // WHEN
+    playing.set(false);
+    TestBed.tick();
+    await new Promise((resolve) => setTimeout(resolve));
 
     // THEN
     expect(wakeLock.isLocked()).toBeFalse();

@@ -14,9 +14,10 @@ export interface WakeLockRef {
   readonly status: Signal<WakeLockStatus>;
   readonly error: Signal<Nullable<Error>>;
   /**
-   * Asks to keep the screen on; calling it again before `release()` counts once, and requests the lock again if it was lost
+   * Asks to keep the screen on; calling it again before `release()` counts once, and requests the lock again if it was lost.
+   * `autoRelease` (milliseconds): releases this request after the delay; a new `request()` restarts it.
    */
-  request(): Promise<boolean>;
+  request(options?: { autoRelease?: number }): Promise<boolean>;
   /**
    * Releases this caller's request
    */
@@ -39,8 +40,10 @@ export function injectWakeLock(options?: { injector?: Injector, when?: () => boo
   const injector: Injector = options?.injector ?? inject(Injector);
   const service: WakeLockService = injector.get(WakeLockService);
   let requested: boolean = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
 
   const release: () => Promise<void> = async () => {
+    clearTimeout(timer);
     if (requested) {
       requested = false;
       await service.release();
@@ -54,7 +57,11 @@ export function injectWakeLock(options?: { injector?: Injector, when?: () => boo
     isLocked: service.isLocked,
     status: service.status,
     error: service.error,
-    request: () => {
+    request: (requestOptions?: { autoRelease?: number }) => {
+      clearTimeout(timer);
+      if (requestOptions?.autoRelease !== undefined) {
+        timer = setTimeout(() => void release(), requestOptions.autoRelease);
+      }
       if (requested) {
         if (!service.isSupported()) {
           return Promise.resolve(false);

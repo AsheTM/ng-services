@@ -29,6 +29,12 @@ class SingleComponent {
   readonly enabled: WritableSignal<boolean> = signal(true);
 }
 
+@Component({
+  imports: [WakeLockDirective],
+  template: `<div ashetmWakeLock [ashetmWakeLockAutoRelease]="50"></div>`
+})
+class AutoReleaseComponent {}
+
 describe('WakeLockDirective', () => {
 
   let api: WakeLockMock;
@@ -115,6 +121,25 @@ describe('WakeLockDirective', () => {
     // THEN
     expect(TestBed.inject(WakeLockService).isLocked()).toBeTrue();
     expect(api.sentinels.length).toBe(1);
+  });
+
+  it('should release after ashetmWakeLockAutoRelease', async () => {
+    // GIVEN
+    const fixture: ComponentFixture<AutoReleaseComponent> = TestBed.createComponent(AutoReleaseComponent);
+    const service: WakeLockService = TestBed.inject(WakeLockService);
+    // no whenStable(): it would wait for the autoRelease timer too
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve));
+
+    // THEN
+    expect(service.isLocked()).toBeTrue();
+
+    // WHEN
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    // THEN
+    expect(service.isLocked()).toBeFalse();
+    expect(api.active.length).toBe(0);
   });
 
 });

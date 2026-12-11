@@ -1,6 +1,6 @@
 {
   "name": "@ashetm/ng-wake-lock",
-  "version": "20.1.0",
+  "version": "20.2.0",
   "description": "Signals, a service and a directive to keep the screen on with the Screen Wake Lock API in Angular.",
   "contributors": [
     {

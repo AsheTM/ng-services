@@ -127,13 +127,26 @@ Prefer ``injectWakeLock()`` or the directive: they count each caller once and re
 ### injectWakeLock
 
 ```ts
-injectWakeLock(options?: { injector?: Injector }): WakeLockRef
+injectWakeLock(options?: { injector?: Injector, when?: () => boolean }): WakeLockRef
+
+// WakeLockRef
+request(options?: { autoRelease?: number }): Promise<boolean>
 ```
 
 The same signals, ``request()`` and ``release()`` as ``WakeLockService``, for one caller:
 
 * calling ``request()`` again before ``release()`` counts once
 * its request is released when the caller (component, directive, service) or the given ``injector`` is destroyed
+* ``when``: requests while ``when()`` is ``true``, releases when it becomes ``false`` (read in an effect, so a signal works)
+* ``request({ autoRelease })``: releases this request after the delay, in milliseconds; a new ``request()`` restarts it, ``release()`` clears it
+
+```ts
+readonly playing = signal(false);
+readonly wakeLock = injectWakeLock({ when: () => this.playing() });
+
+// or by hand, for 30 minutes at most
+await this.wakeLock.request({ autoRelease: 30 * 60_000 });
+```
 
 Must be called in an injection context, unless an ``injector`` is given.
 
@@ -148,6 +161,7 @@ Must be called in an injection context, unless an ``injector`` is given.
 | Input              | Type        | Default  | Description                                 |
 |--------------------|-------------|----------|---------------------------------------------|
 | ``ashetmWakeLock`` | ``boolean`` | ``true`` | ``true`` keeps the screen on, ``false`` releases it |
+| ``ashetmWakeLockAutoRelease`` | ``number`` | none | releases after this delay (milliseconds), restarted each time ``ashetmWakeLock`` becomes ``true`` |
 
 Exported as ``ashetmWakeLock``, with its ``wakeLock: WakeLockRef``.
 

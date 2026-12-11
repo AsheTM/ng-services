@@ -1,4 +1,4 @@
-import { assertInInjectionContext, DestroyRef, inject, Injector, Signal } from '@angular/core';
+import { assertInInjectionContext, DestroyRef, effect, inject, Injector, Signal } from '@angular/core';
 import { Nullable } from '@ashetm/types';
 
 import { WakeLockService } from './wake-lock.service';
@@ -27,9 +27,11 @@ export interface WakeLockRef {
  * The wake lock of `WakeLockService`, for one caller: its request is counted once,
  * and released automatically when the caller (or the given injector) is destroyed.
  *
+ * With `when`, it requests while `when()` is `true` and releases when it becomes `false` (read in an effect, so a signal works).
+ *
  * Must be called in an injection context, unless an `injector` is given.
  */
-export function injectWakeLock(options?: { injector?: Injector }): WakeLockRef {
+export function injectWakeLock(options?: { injector?: Injector, when?: () => boolean }): WakeLockRef {
   if (!options?.injector) {
     assertInInjectionContext(injectWakeLock);
   }
@@ -47,7 +49,7 @@ export function injectWakeLock(options?: { injector?: Injector }): WakeLockRef {
 
   injector.get(DestroyRef).onDestroy(() => void release());
 
-  return {
+  const ref: WakeLockRef = {
     isSupported: service.isSupported,
     isLocked: service.isLocked,
     status: service.status,
@@ -71,4 +73,12 @@ export function injectWakeLock(options?: { injector?: Injector }): WakeLockRef {
     },
     release
   };
+
+  const when: (() => boolean) | undefined = options?.when;
+
+  if (when) {
+    effect(() => void (when() ? ref.request() : ref.release()), { injector });
+  }
+
+  return ref;
 }

@@ -1,3 +1,10 @@
+# 20.6.0
+
+- [x] ``fromPaste`` and ``fromDrop``: pasted text and files, dropped files, as Observables, in ``@ashetm/ng-utility/rxjs`` ([#255](https://github.com/AsheTM/ng-services/issues/255))
+- [x] ``pasteSignal`` and ``dropSignal``, in ``@ashetm/ng-utility/signals`` ([#256](https://github.com/AsheTM/ng-services/issues/256))
+- [x] Update CHANGELOG
+- [x] Update README ([#257](https://github.com/AsheTM/ng-services/issues/257))
+
 # 20.5.0
 
 - [x] ``FileInputDirective`` (``input[type=file][ashetmFileInput]``): a file input in reactive forms and ``ngModel``, value ``File[]``, in ``@ashetm/ng-utility/forms`` ([#242](https://github.com/AsheTM/ng-services/issues/242))

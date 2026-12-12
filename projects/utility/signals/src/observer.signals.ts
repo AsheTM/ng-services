@@ -1,5 +1,5 @@
 import { Injector, Signal, effect, isSignal, signal } from '@angular/core';
-import { ElementTarget, fromIntersection, fromResize } from '@ashetm/ng-utility/rxjs';
+import { ElementTarget, PasteData, fromDrop, fromIntersection, fromPaste, fromResize } from '@ashetm/ng-utility/rxjs';
 import { isBrowser } from '@ashetm/platform';
 import { Maybe, Nullable } from '@ashetm/types';
 import { Observable, map } from 'rxjs';
@@ -32,12 +32,26 @@ export function resizeSignal(element: ElementSource, options: ResizeObserverOpti
     (target: ElementTarget) => fromResize(target, init).pipe(map(({ contentRect }: ResizeObserverEntry) => ({ width: contentRect.width, height: contentRect.height }))));
 }
 
-function observerSignal<T>(
+/**
+ * The last paste in the element (the whole document by default). Before the first paste, and on the server, it's `null`.
+ */
+export function pasteSignal(element?: ElementSource, options: SignalOptions = {}): Signal<Nullable<PasteData>> {
+  return observerSignal<Nullable<PasteData>, ElementTarget | Document>(pasteSignal, element ?? globalThis.document, null, options, fromPaste);
+}
+
+/**
+ * The files of the last drop on the element. Stops the browser from opening them. Before the first drop, and on the server, it's `[]`.
+ */
+export function dropSignal(element: ElementSource, options: SignalOptions = {}): Signal<File[]> {
+  return observerSignal<File[]>(dropSignal, element, [], options, fromDrop);
+}
+
+function observerSignal<T, E = ElementTarget>(
   helper: (...args: any[]) => unknown,
-  element: ElementSource,
+  element: E | Signal<Maybe<E>>,
   initial: T,
   options: SignalOptions,
-  source: (target: ElementTarget) => Observable<T>
+  source: (target: E) => Observable<T>
 ): Signal<T> {
   const injector: Injector = resolveInjector(helper, options);
   const value = signal<T>(initial);
@@ -48,7 +62,7 @@ function observerSignal<T>(
 
   // Follows the element (a `viewChild()` can change), stops with the injector
   effect((onCleanup) => {
-    const target: Maybe<ElementTarget> = isSignal(element) ? element() : element;
+    const target: Maybe<E> = isSignal(element) ? element() : element;
 
     if (target) {
       const subscription = source(target).subscribe((next: T) => value.set(next));

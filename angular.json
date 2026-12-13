@@ -360,6 +360,67 @@
           }
         }
       }
+    },
+    "sample-wake-lock": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "projects/sample-wake-lock",
+      "sourceRoot": "projects/sample-wake-lock/src",
+      "prefix": "sample-wake-lock",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:application",
+          "options": {
+            "outputPath": "dist/sample-wake-lock",
+            "index": "projects/sample-wake-lock/src/index.html",
+            "browser": "projects/sample-wake-lock/src/main.ts",
+            "tsConfig": "projects/sample-wake-lock/tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/sample-wake-lock/public"
+              }
+            ],
+            "styles": [
+              "projects/sample-wake-lock/src/styles.scss"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "all",
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kb",
+                  "maximumError": "1mb"
+                }
+              ]
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-devkit/build-angular:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "sample-wake-lock:build:production"
+            },
+            "development": {
+              "buildTarget": "sample-wake-lock:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
     }
   },
   "schematics": {

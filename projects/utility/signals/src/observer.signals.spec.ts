@@ -2,7 +2,7 @@ import { ElementRef, Signal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Maybe, Nullable } from '@ashetm/types';
 
-import { intersectionSignal, resizeSignal } from './observer.signals';
+import { dropSignal, intersectionSignal, pasteSignal, resizeSignal } from './observer.signals';
 
 
 describe('observer signals', () => {
@@ -69,4 +69,38 @@ describe('observer signals', () => {
     // THEN
     expect(() => intersectionSignal(element)).toThrowError(/NG0203/);
   });
+
+  it('pasteSignal should hold the last paste of the document', () => {
+    // GIVEN
+    const paste = TestBed.runInInjectionContext(() => pasteSignal());
+    TestBed.tick();
+    const data = new DataTransfer();
+    data.setData('text/plain', 'hello');
+
+    // THEN
+    expect(paste()).toBeNull();
+
+    // WHEN
+    element.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }));
+
+    // THEN
+    expect(paste()?.text).toBe('hello');
+  });
+
+  it('dropSignal should hold the files of the last drop', () => {
+    // GIVEN
+    const target = signal<Maybe<HTMLElement>>(undefined);
+    const dropped = TestBed.runInInjectionContext(() => dropSignal(target));
+    const data = new DataTransfer();
+    data.items.add(new File(['x'], 'a.txt'));
+
+    // WHEN
+    target.set(element);
+    TestBed.tick();
+    element.dispatchEvent(new DragEvent('drop', { cancelable: true, dataTransfer: data }));
+
+    // THEN
+    expect(dropped().map((file: File) => file.name)).toEqual(['a.txt']);
+  });
+
 });

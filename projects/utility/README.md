@@ -1763,6 +1763,21 @@ readonly chartVisible = intersectionSignal(this.chart);
 readonly chartSize = resizeSignal(this.chart);
 ```
 
+#### pasteSignal / dropSignal
+
+```ts
+function pasteSignal(element?: ElementSource, options?: SignalOptions): Signal<Nullable<PasteData>> { ... }
+function dropSignal(element: ElementSource, options?: SignalOptions): Signal<File[]> { ... }
+```
+
+``pasteSignal``: the last paste in the element (the whole document without one), ``null`` before the first. ``dropSignal``: the files of the last drop, ``[]`` before the first; the browser doesn't open them. ``element`` can be a ``viewChild()`` signal. They stop with the component. On the server: ``null`` and ``[]``.
+
+```ts
+readonly dropZone = viewChild<ElementRef>('dropZone');
+readonly dropped = dropSignal(this.dropZone);
+readonly pasted = pasteSignal();
+```
+
 #### mediaQuerySignal
 
 ```ts
@@ -1830,6 +1845,27 @@ The browser's ``IntersectionObserver``, ``ResizeObserver`` and ``MutationObserve
 fromResize(this.elementRef).pipe(
   map((entry) => entry.contentRect.width > 600)
 ).subscribe((wide) => this.wide = wide);
+```
+
+#### fromPaste / fromDrop
+
+```ts
+interface PasteData {
+  text: string;            // the plain text, '' if none
+  files: File[];
+  event: ClipboardEvent;
+}
+
+function fromPaste(target?: ElementTarget | Document): Observable<PasteData> { ... }
+function fromDrop(target: ElementTarget): Observable<File[]> { ... }
+```
+
+``fromPaste``: each paste in ``target`` (the whole document without one). ``fromDrop``: the files of each drop on ``target``; it cancels ``dragover`` and ``drop``, so the browser doesn't open the files. On the server, they complete at once.
+
+```ts
+fromPaste().pipe(
+  filter((paste) => paste.files.length > 0)
+).subscribe((paste) => this.upload(paste.files));
 ```
 
 ### Guards

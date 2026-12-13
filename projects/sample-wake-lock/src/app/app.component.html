@@ -1,0 +1,32 @@
+<h1>&#64;ashetm/ng-wake-lock</h1>
+
+<p class="state">
+  Supported: <strong>{{ service.isSupported() }}</strong> ·
+  Status: <strong>{{ service.status() }}</strong> ·
+  Locked: <strong>{{ service.isLocked() }}</strong>
+  @if (service.error(); as error) { · Error: <strong>{{ error.message }}</strong> }
+</p>
+
+<p class="note">The Wake Lock API needs HTTPS (or localhost) and a visible tab. Switching tabs releases the lock; it comes back when you return.</p>
+
+<section class="card">
+  <h2>injectWakeLock()</h2>
+  <p>Request and release by hand.</p>
+  <button type="button" (click)="manual.request()">Keep screen on</button>
+  <button type="button" (click)="manual.release()">Release</button>
+</section>
+
+<section class="card">
+  <h2>injectWakeLock({{ '{' }} when {{ '}' }})</h2>
+  <p>Locked while the video "plays".</p>
+  <label><input type="checkbox" [checked]="playing()" (change)="playing.set(!playing())"> Playing</label>
+</section>
+
+<section class="card">
+  <h2>[ashetmWakeLock]</h2>
+  <p>Locked while the block is shown, released after 10 seconds.</p>
+  <button type="button" (click)="showDirective.set(!showDirective())">{{ showDirective() ? 'Hide' : 'Show' }} the block</button>
+  @if (showDirective()) {
+    <div class="block" ashetmWakeLock [ashetmWakeLockAutoRelease]="10000">Screen stays on for 10 s</div>
+  }
+</section>

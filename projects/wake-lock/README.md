@@ -189,6 +189,15 @@ const controller = TestBed.inject(WakeLockTestingController);
 
 Nothing runs on the server: ``isSupported()`` is ``false``, ``status()`` is ``'unsupported'`` and ``request()`` resolves ``false``. The lock is requested once the page runs in the browser.
 
+## Sample
+
+A sample app shows the three ways to keep the screen on: by hand, with `when`, and with the directive. From the repository root:
+
+```bash
+npx ng build wake-lock
+npx ng serve sample-wake-lock
+```
+
 ## Issue
 
 LOOKING FOR MAINTAINER OR IF THERE IS AN ISSUE OR ANY IDEA TO ADD. PLEASE CREATE ISSUE IN GITHUB REPOSITORY.

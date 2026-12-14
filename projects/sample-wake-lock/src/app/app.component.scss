@@ -1,0 +1,13 @@
+.state, .note { max-width: 640px; }
+.note { color: #5b6475; font-size: 14px; }
+.card {
+  max-width: 640px;
+  margin: 16px 0;
+  padding: 16px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+}
+.card h2 { margin-top: 0; font-size: 18px; font-family: monospace; }
+button { margin-right: 8px; padding: 8px 12px; cursor: pointer; }
+.block { margin-top: 12px; padding: 12px; border: 1px dashed #8a94a6; border-radius: 6px; }

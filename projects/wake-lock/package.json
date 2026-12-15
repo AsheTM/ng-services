@@ -1,6 +1,6 @@
 {
   "name": "@ashetm/ng-wake-lock",
-  "version": "20.2.0",
+  "version": "20.2.1",
   "description": "Signals, a service and a directive to keep the screen on with the Screen Wake Lock API in Angular.",
   "contributors": [
     {
@@ -32,6 +32,7 @@
     "wakelock"
   ],
   "private": false,
+  "homepage": "https://npm-ng-wake-lock.netlify.app/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/AsheTM/ng-services.git",

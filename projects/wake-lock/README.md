@@ -191,6 +191,8 @@ Nothing runs on the server: ``isSupported()`` is ``false``, ``status()`` is ``'u
 
 ## Sample
 
+Live demo: https://npm-ng-wake-lock.netlify.app/
+
 A sample app shows the three ways to keep the screen on: by hand, with `when`, and with the directive. From the repository root:
 
 ```bash
